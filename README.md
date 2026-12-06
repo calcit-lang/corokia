@@ -1,6 +1,6 @@
 # Corokia in Calcit
 
-原生桌面画布实验，候选 **0.2.17** 配对正式 Calcit **0.60.1** 和 Paint **0.2.22**；已发布的 0.2.16 配对 Calcit 0.58.2，已发布的 0.2.15 配对 Calcit 0.58.1，已发布的 0.2.14 配对 Calcit 0.58.0，0.2.13 配对 Calcit 0.57.0，0.2.12 配对 Calcit 0.53.0，0.2.10 使用 Calcit 0.51.0。使用者需重新安装依赖并构建对应平台原生库，正式 tag 发布后再升级。组件缓存由本仓库维护，不依赖 Memof。
+原生桌面画布实验，候选 **0.2.18** 配对正式 Calcit **0.61.0** 和 Paint **0.2.22**；已发布的 0.2.17 配对 Calcit 0.60.1，已发布的 0.2.16 配对 Calcit 0.58.2，已发布的 0.2.15 配对 Calcit 0.58.1，已发布的 0.2.14 配对 Calcit 0.58.0，0.2.13 配对 Calcit 0.57.0，0.2.12 配对 Calcit 0.53.0，0.2.10 使用 Calcit 0.51.0。使用者需重新安装依赖并构建对应平台原生库，正式 tag 发布后再升级。组件缓存由本仓库维护，不依赖 Memof。
 
 旧组件 Map、事件输入和 nil 默认值通过明确的受检边界兼容；字段合并跳过 nil 并保留 false、0 和覆盖顺序。既有开放状态仍有 57 处 schema Dynamic、7 处 nil，未声称类型债务清零。
 
@@ -44,7 +44,7 @@
 ```sh
 caps --strict --ci
 caps verify --toolchain
-test "$(calcit -v)" = "0.60.1"
+test "$(calcit -v)" = "0.61.0"
 calcit calcit.cirru edit format
 git diff --exit-code --quiet -- calcit.cirru
 calcit calcit.cirru --check-only --all-defs
