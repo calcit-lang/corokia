@@ -150,18 +150,18 @@
                               initial $ .unwrap-or (open-field state :initial-position) false
                               if (list? initial)
                                 .map initial $ fn (v)
-                                  match (data-view v)
-                                    (:number n) n
-                                    _ $ raise "|expects numeric drag position"
+                                  match (try-decode-map-as v Number)
+                                    (:ok n) n
+                                    (:err _) (raise "|expects numeric drag position")
                                 raise "|expects initial drag position List"
                             .map
                               []
                                 .unwrap-or (open-field e :dx) 0
                                 .unwrap-or (open-field e :dy) 0
                               fn (v)
-                                match (data-view v)
-                                  (:number n) n
-                                  _ $ raise "|expects numeric drag position"
+                                match (try-decode-map-as v Number)
+                                  (:ok n) n
+                                  (:err _) (raise "|expects numeric drag position")
                           , d!
                     , &unit
           :examples $ []
@@ -217,6 +217,34 @@
                 assert= 12 $ .unwrap $ get area :radius
                 assert= |custom $ .unwrap $ get label :text
               :tags $ #{} :unit
+            %{} 'TestEntry (:name |drag-action-numeric-values)
+              :code $ quote $ let
+                  changes $ ref $ [] 0 0
+                  component $ comp-drag-point
+                    {} $ :data $ {}
+                      :initial-position $ [] 1 2
+                    [] 1 2
+                    fn (position d!) (reset! changes position) &unit
+                    , None
+                  action $ .unwrap $ open-field
+                    .unwrap $ open-field component :actions
+                    , :drag
+                  dispatch! $ fn (cursor data) &unit
+                if (fn? action)
+                  do
+                    action
+                      {} (:type :mouse-move) (:dx 0) (:dy 3)
+                      , dispatch!
+                    assert= ([] 1 5) @changes
+                    assert= "|expects numeric drag position" $ try
+                      do
+                        action
+                          {} (:type :mouse-move) (:dx false) (:dy 3)
+                          , dispatch!
+                        , |unexpected
+                      fn (message) message
+                  raise "|missing drag action"
+              :tags $ #{} :unit
         'comp-slider $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defcomp comp-slider (states value on-change arg)
             let
@@ -264,23 +292,31 @@
                       :mouse-move $ on-change
                         +
                           match
-                            data-view $ .unwrap-or (open-field state :v0) false
-                            (:number n) n
-                            _ $ raise "|expects numeric slider field"
+                            try-decode-map-as
+                              .unwrap-or (open-field state :v0) false
+                              , Number
+                            (:ok n) n
+                            (:err _) (raise "|expects numeric slider field")
                           *
                             -
                               match
-                                data-view $ .unwrap-or (open-field e :x) false
-                                (:number n) n
-                                _ $ raise "|expects numeric slider field"
+                                try-decode-map-as
+                                  .unwrap-or (open-field e :x) false
+                                  , Number
+                                (:ok n) n
+                                (:err _) (raise "|expects numeric slider field")
                               match
-                                data-view $ .unwrap-or (open-field state :x0) false
-                                (:number n) n
-                                _ $ raise "|expects numeric slider field"
+                                try-decode-map-as
+                                  .unwrap-or (open-field state :x0) false
+                                  , Number
+                                (:ok n) n
+                                (:err _) (raise "|expects numeric slider field")
                             match
-                              data-view $ .unwrap-or (open-field options :unit) false
-                              (:number n) n
-                              _ $ raise "|expects numeric slider field"
+                              try-decode-map-as
+                                .unwrap-or (open-field options :unit) false
+                                , Number
+                              (:ok n) n
+                              (:err _) (raise "|expects numeric slider field")
                         , d!
                       :mouse-down $ d! cursor $ -> state (assoc :v0 value)
                         assoc :x0 $ .unwrap $ open-field e :x
@@ -294,6 +330,35 @@
             -> $ Map Tag Dynamic
             :generics S R
             :open :decode
+          :tests $ [] $ %{} 'TestEntry (:name |slider-action-numeric-values)
+            :code $ quote $ let
+                changes $ ref 0
+                component $ comp-slider
+                  {}
+                    :cursor $ []
+                    :data $ {} (:v0 0) (:x0 10)
+                  , 0
+                    fn (value d!) (reset! changes value) &unit
+                    Some $ {} $ :unit 2
+                action $ .unwrap $ open-field
+                  .unwrap $ open-field component :actions
+                  , :slide
+                dispatch! $ fn (cursor data) &unit
+              if (fn? action)
+                do
+                  action
+                    {} (:type :mouse-move) (:x 13)
+                    , dispatch!
+                  assert= 6 @changes
+                  assert= "|expects numeric slider field" $ try
+                    do
+                      action
+                        {} (:type :mouse-move) (:x false)
+                        , dispatch!
+                      , |unexpected
+                    fn (message) message
+                raise "|missing slider action"
+            :tags $ #{} :unit
         'comp-tabs $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defcomp comp-tabs (states tab tabs on-change arg)
             let
