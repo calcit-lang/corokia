@@ -411,8 +411,9 @@
                               .unwrap $ open-field e :data
                               , TabId
                             (Tag value) value
-                            (String value) (turn-tag value)
-                            (Symbol value) (turn-tag value)
+                            (String value) (to-tag value)
+                            (Symbol value)
+                              to-tag $ to-string value
                           , d!
                         raise "|expects tab on-change function"
                     , &unit
@@ -453,6 +454,7 @@
           :examples $ []
           :schema $ quote $ Ref
             Map Dynamic $ Map Dynamic $ Map Tag Dynamic
+            :open :cache
         'clear-memo-cache! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn clear-memo-cache! ()
             reset! *memo-cache $ {}
@@ -606,6 +608,7 @@
           :schema $ quote $ Fn (Map Tag T) Number
             -> $ Map Tag Dynamic
             :generics T
+            :open :decode
         'comp-data-list $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defcomp comp-data-list (states)
             let
@@ -616,9 +619,9 @@
                 :children $ .merge $ -> (range 3)
                   .map $ fn (x)
                     []
-                      turn-tag $ str |task- x
+                      to-tag $ str |task- x
                       comp-counter
-                        >> states $ turn-tag $ str |task- x
+                        >> states $ to-tag $ str |task- x
                         , x
                   pairs-map
                 :render $ fn (dict)
@@ -629,7 +632,7 @@
                         :position $ [] 20 20
                     g ([] 40 60) & $ -> (range 3)
                       .map $ fn (x)
-                        .unwrap $ get dict $ turn-tag (str |task- x)
+                        .unwrap $ get dict $ to-tag (str |task- x)
                     g ({})
                       circle 20 $ Some $ {}
                         :fill-color $ [] 0 0 100 0.4
@@ -653,6 +656,7 @@
           :schema $ quote $ Fn (Map Tag T)
             -> $ Map Tag Dynamic
             :generics T
+            :open :decode
         'comp-demo-cycloid $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defcomp comp-demo-cycloid ()
             {}
@@ -686,6 +690,7 @@
           :examples $ []
           :schema $ quote $ Fn
             -> $ Map Tag Dynamic
+            :open :decode
         'comp-demo-rotate $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defcomp comp-demo-rotate ()
             {}
@@ -715,6 +720,7 @@
           :examples $ []
           :schema $ quote $ Fn
             -> $ Map Tag Dynamic
+            :open :decode
         'comp-drag-demo $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defcomp comp-drag-demo (states)
             let
@@ -758,6 +764,7 @@
           :schema $ quote $ Fn (Map Tag T)
             -> $ Map Tag Dynamic
             :generics T
+            :open :decode
         'comp-keydown $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defcomp comp-keydown (states)
             let
@@ -796,6 +803,7 @@
           :schema $ quote $ Fn (Map Tag T)
             -> $ Map Tag Dynamic
             :generics T
+            :open :decode
         'memo0 $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn memo0 (f)
             let
@@ -816,6 +824,7 @@
             Fn $ -> $ Map Tag Dynamic
             -> $ Map Tag Dynamic
             :features :state
+            :open :cache
         'memo1 $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn memo1 (f arg)
             let
@@ -837,6 +846,7 @@
             Map Tag Dynamic
             -> $ Map Tag Dynamic
             :features :state
+            :open :cache
       :ns $ %{} 'NsEntry (:doc |)
         :code $ quote $ ns corokia.comp.container
           :require
@@ -919,7 +929,7 @@
         '*tree-state $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defref *tree-state nil
           :examples $ []
-          :schema $ quote $ Ref Dynamic
+          :schema $ quote $ Ref Dynamic (:open :cache)
         '>> $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn >> (states k)
             let
@@ -934,6 +944,7 @@
           :schema $ quote $ Fn (Map Tag Field) Tag
             -> $ Map Tag Dynamic
             :generics Field
+            :open :decode
           :tests $ [] $ %{} 'TestEntry (:name |legacy-empty-branch)
             :code $ quote $ do
               assert=
@@ -967,6 +978,7 @@
           :schema $ quote $ Fn (Map Tag Field) (List Tag) V
             -> $ Map Tag Dynamic
             :generics Field V
+            :open :decode
           :tests $ [] $ %{} 'TestEntry (:name |heterogeneous-state-writes)
             :code $ quote $ let
                 store $ {}
@@ -996,6 +1008,7 @@
             Option $ Map Tag P
             -> $ Map Tag Dynamic
             :generics P
+            :open :decode
         'defcomp $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defmacro defcomp (comp-name args & body)
             quasiquote $ defn ~comp-name ~args $ let
@@ -1018,7 +1031,7 @@
                     get ret :actions
                     , .unwrap
               {} (:type :component)
-                :name $ ~ $ turn-tag comp-name
+                :name $ ~ $ to-tag (to-string comp-name)
                 :children $
                   get ret :children
                   , .unwrap
@@ -1055,6 +1068,7 @@
           :schema $ quote $ Fn Input (List K)
             -> $ Option Dynamic
             :generics Input K
+            :open :decode
         'get-shape-tree $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn get-shape-tree (tree)
             if (nil? tree) nil $ match (open-field tree :type)
@@ -1097,9 +1111,9 @@
                           path-value $ .unwrap path
                           action-value $ .unwrap action
                           data-path $ decode-map-as
-                            .concat ([]) & $ ->
+                            ->
                               decode-map-as path-value $ List Dynamic
-                              .map $ fn (x) ([] :children x)
+                              .flat-map $ fn (x) ([] :children x)
                             List Dynamic
                         ; echo e
                         match
@@ -1177,6 +1191,7 @@
           :schema $ quote $ Fn (Map Tag P)
             -> $ Map Tag Dynamic
             :generics P
+            :open :decode
         'key-listener $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn key-listener (key action path arg)
             {} (:type :key-listener) (:key key) (:path path) (:action action) (:data arg)
@@ -1184,6 +1199,7 @@
           :schema $ quote $ Fn ListenerKey Tag (List K) (Option V)
             -> $ Map Tag Dynamic
             :generics K V
+            :open :decode
         'open-field $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn open-field (data field)
             .and-then (get data field) nil->option
@@ -1191,6 +1207,7 @@
           :schema $ quote $ Fn Input Tag
             -> $ Option Dynamic
             :generics Input
+            :open :decode
           :tests $ []
             %{} 'TestEntry (:name |reads-present-value)
               :code $ quote $ assert= (Some 1)
@@ -1281,6 +1298,7 @@
             Option $ Map Tag P
             -> $ Map Tag Dynamic
             :generics P
+            :open :decode
         'render-app! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn render-app! (comp-tree)
             &let (tree comp-tree) (reset! *tree-state tree) (; with-log tree)
@@ -1290,7 +1308,7 @@
                 push-drawing-data! |reset-canvas! $ [] 200 80 30
                 track-overcost 40 $ push-drawing-data! |render-canvas! info
           :examples $ []
-          :schema $ quote $ Fn Tree (-> Unit) (:generics Tree) (:features :io :state)
+          :schema $ quote $ Fn Tree (-> Unit) (:generics Tree) (:features :io :state) (:open :reflect)
         'tag-equal? $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn tag-equal? (value expected)
             if (tag? value)
@@ -1318,6 +1336,7 @@
             Option $ Map Tag P
             -> $ Map Tag Dynamic
             :generics P
+            :open :decode
         'touch-area $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn touch-area (action path arg)
             let
@@ -1330,6 +1349,7 @@
             Option $ Map Tag P
             -> $ Map Tag Dynamic
             :generics K P
+            :open :decode
         'update-states $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn update-states (store op-data)
             let
@@ -1345,6 +1365,7 @@
           :schema $ quote $ Fn (Map Tag Dynamic) (List V)
             -> $ Map Tag Dynamic
             :generics V
+            :open :decode
       :ns $ %{} 'NsEntry (:doc |)
         :code $ quote $ ns corokia.core
           :require
@@ -1357,7 +1378,7 @@
             {} $ :states $ {}
               :cursor $ []
           :examples $ []
-          :schema $ quote $ Ref (Map Tag Dynamic)
+          :schema $ quote $ Ref (Map Tag Dynamic) (:open :cache)
         'DispatchOp $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defunion DispatchOp Tag (List Tag)
           :examples $ []
@@ -1370,7 +1391,7 @@
               (Tag action)
                 do (swap! *store updater action data) &unit
           :examples $ []
-          :schema $ quote $ Fn DispatchOp Dynamic (-> Unit) (:features :state)
+          :schema $ quote $ Fn DispatchOp Dynamic (-> Unit) (:features :state) (:open :decode)
           :tests $ [] $ %{} 'TestEntry (:name |typed-and-legacy-state-path)
             :code $ quote $ let
                 original @*store
@@ -1389,9 +1410,13 @@
                     corokia.core/get-in-dynamic direct $ [] :states :panel :detail :data
         'main! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn main! () (render-page)
-            add-watch! *store :change $ fn (v v0) (render-page)
+            add-watch! *store :change $ fn (v v0)
+              hint-fn $ Fn (Map Tag Dynamic) (Map Tag Dynamic) (-> Unit) (:features :io :state) (:open :cache)
+              render-page
             echo "|app started."
-            launch-canvas! $ fn (event) (handle-tree-event event dispatch!)
+            launch-canvas! $ fn (event)
+              hint-fn $ Fn Dynamic (-> Unit) (:features :io :state) (:open :host)
+              handle-tree-event event dispatch!
           :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :state)
         'on-error $ %{} 'CodeEntry (:doc |)
@@ -1411,7 +1436,7 @@
           :code $ quote $ defn render-page ()
             render-app! $ comp-container $ deref *store
           :examples $ []
-          :schema $ quote $ Fn (-> Unit) (:features :io :state)
+          :schema $ quote $ Fn (-> Unit) (:features :io :state) (:open :reflect)
         'updater $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn updater (store op data)
             match op
