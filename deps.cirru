@@ -1,4 +1,4 @@
 
-{} (:calcit-version |0.61.0)
-  :version |0.2.19
-  :dependencies $ {} (|calcit-lang/calcit-paint |0.2.22)
+{} (:calcit-version |0.62.0-alpha.5)
+  :version |0.2.20
+  :dependencies $ {} (|calcit-lang/calcit-paint |0.2.24)
