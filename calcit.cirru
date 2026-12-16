@@ -67,16 +67,16 @@
                 :render $ fn (dict)
                   g
                     select-keys options $ [] :position
-                    .unwrap $ open-field dict :from
-                    .unwrap $ open-field dict :to
-                    ops
-                      {} (:line-width 1)
-                        :line-color $ [] 0 0 100
-                      [] :move-to from
-                      [] :line-to to
-                      [] :line-to $ c+ to branch-a
-                      [] :line-to to
-                      [] :line-to $ c+ to branch-b
+                    []
+                      .unwrap $ open-field dict :from
+                      .unwrap $ open-field dict :to
+                      ops
+                        {} (:line-width 1)
+                          :line-color $ [] 0 0 100
+                        Some $ [] ([] :move-to from) ([] :line-to to)
+                          [] :line-to $ c+ to branch-a
+                          [] :line-to to
+                          [] :line-to $ c+ to branch-b
           :examples $ []
           :schema $ quote $ Fn (Map Tag S) (List Number) (List Number)
             Fn (List Number) (List Number)
@@ -94,8 +94,10 @@
                   if (list? cursor-value)
                     decode-map-as cursor-value $ List Tag
                     raise "|expects cursor in a list"
-                state $ .unwrap-or (open-field states :data)
-                  {} $ :initial-position position
+                state $ decode-map-as
+                  .unwrap-or (open-field states :data)
+                    {} $ :initial-position position
+                  Map Tag Dynamic
                 options $ .unwrap-or arg $ {}
               assert "|expects states" $ map? states
               assert "|expects position in a list" $ list? position
@@ -112,7 +114,9 @@
                       renderer $ .unwrap-or (open-field options :render-text) :corokia/default-label
                       content $ cond
                           fn? renderer
-                          nil->option $ renderer position
+                          let
+                              rendered $ renderer position
+                            if (nil? rendered) None $ Some rendered
                         (if (bool? renderer) (not renderer) false)
                           , None
                         true $ Some $ str "|("
@@ -124,11 +128,11 @@
                       (:none)
                         g
                           {} $ :position position
-                          , area $ corokia.core/host-nil
+                          [] area $ corokia.core/host-nil
                       (:some label)
                         g
                           {} $ :position position
-                          , area $ if (string? label)
+                          [] area $ if (string? label)
                             text label $ Some $ .merge (dissoc options :render-text)
                               {}
                                 :color $ .unwrap-or (open-field options :font-color) ([] 0 0 100 0.7)
@@ -261,7 +265,9 @@
                     :position $ [] 0 0
                   present-fields $ .unwrap-or arg $ {}
                 position $ .unwrap $ get options :position
-                state $ .unwrap-or (open-field states :data) ({})
+                state $ decode-map-as
+                  .unwrap-or (open-field states :data) ({})
+                  Map Tag Dynamic
               assert "|expects states in map" $ map? states
               assert "|expects position in a list" $ list? position
               assert "|expects a number value" $ number? value
@@ -269,7 +275,7 @@
               {}
                 :children $ {}
                 :render $ fn (dict)
-                  g position
+                  g position $ []
                     touch-area :slide cursor $ Some $ {} (:radius 8)
                       :fill-color $ [] 0 80 70
                       :position $ [] 20 20
@@ -381,22 +387,23 @@
               {}
                 :children $ {}
                 :render $ fn (dict)
-                  g ({}) & $ -> tabs $ map-indexed
-                    fn (idx info)
+                  g ({})
+                    -> tabs $ map-indexed $ fn (idx info)
                       g
                         {} $ :position $ []
                           &+ dx $ &* idx $ &+ 12 (&* 2 dx)
                           , 20
-                        touch-area :select cursor $ Some $ {} (:data info) (:dx dx) (:dy dy)
-                          :fill-color $ .unwrap $ get options :fill-color
-                          :line-color $ .unwrap $ get options :line-color
-                        text (tab-label info)
-                          Some $ .merge
-                            {} (:align :center)
-                              :position $ [] 0 0
-                              :size $ .unwrap $ get options :font-size
-                              :color $ .unwrap $ get options :font-color
-                            select-keys options $ [] :font-face
+                        []
+                          touch-area :select cursor $ Some $ {} (:data info) (:dx dx) (:dy dy)
+                            :fill-color $ .unwrap $ get options :fill-color
+                            :line-color $ .unwrap $ get options :line-color
+                          text (tab-label info)
+                            Some $ .merge
+                              {} (:align :center)
+                                :position $ [] 0 0
+                                :size $ .unwrap $ get options :font-size
+                                :color $ .unwrap $ get options :font-color
+                              select-keys options $ [] :font-face
                 :actions $ {} $ :select
                   fn (e d!)
                     hint-fn $ Fn Dynamic
@@ -472,10 +479,12 @@
                 cursor $ decode-map-as
                   .unwrap-or (open-field states :cursor) ([])
                   List Tag
-                state $ .unwrap-or (open-field states :data)
-                  {} (:tab :slider)
-                    :point-d $ [] 20 20
-                    :slider-v 0
+                state $ decode-map-as
+                  .unwrap-or (open-field states :data)
+                    {} (:tab :slider)
+                      :point-d $ [] 20 20
+                      :slider-v 0
+                  Map Tag Dynamic
                 tab $ .unwrap-or (open-field state :tab) :corokia/no-tab
                 tab-tag $ if (tag? tab)
                   Some $ decode-map-as tab 'Tag
@@ -487,22 +496,22 @@
                       = tab-tag $ Some :main
                       nil? tab
                     memo1 :data-list comp-data-list $ >> states :main
-                    g $ {}
+                    g ({}) ([])
                   :tabs $ comp-tabs (>> states :tabs) tab ([] :main :rotate :cycloid :drag-demo :slider :keydown :image)
                     fn (new-tab d!)
                       d! cursor $ assoc state :tab new-tab
                   :rotate $ if
                     = tab-tag $ Some :rotate
                     memo0 :demo-rotate comp-demo-rotate
-                    g $ {}
+                    g ({}) ([])
                   :cycloid $ if
                     = tab-tag $ Some :cycloid
                     memo0 :demo-cycloid comp-demo-cycloid
-                    g $ {}
+                    g ({}) ([])
                   :drag-demo $ if
                     = tab-tag $ Some :drag-demo
                     comp-drag-demo $ >> states :drag-demo
-                    g $ {}
+                    g ({}) ([])
                   :slider $ if
                     = tab-tag $ Some :slider
                     comp-slider (>> states :slider)
@@ -514,27 +523,29 @@
                       Some $ {} (:unit 0.1)
                         :position $ [] 0 40
                         :title |demo
-                    g $ {}
+                    g ({}) ([])
                   :keydown $ if
                     = tab-tag $ Some :keydown
                     comp-keydown $ >> states :keydown
-                    g $ {}
+                    g ({}) ([])
                   :image $ if
                     = tab-tag $ Some :image
                     image $ {} (:file-path |assets/calcit.png) (:x 100) (:y 200) (:w 100) (:h 100)
-                    g $ {}
+                    g ({}) ([])
                 :render $ fn (dict)
                   g ({})
-                    .unwrap $ open-field dict :tabs
-                    g
-                      {} $ :position $ [] 80 80
-                      .unwrap $ open-field dict :main
-                      .unwrap $ open-field dict :rotate
-                      .unwrap $ open-field dict :cycloid
-                      .unwrap $ open-field dict :slider
-                      .unwrap $ open-field dict :drag-demo
-                      .unwrap $ open-field dict :keydown
-                      .unwrap $ open-field dict :image
+                    []
+                      .unwrap $ open-field dict :tabs
+                      g
+                        {} $ :position $ [] 80 80
+                        []
+                          .unwrap $ open-field dict :main
+                          .unwrap $ open-field dict :rotate
+                          .unwrap $ open-field dict :cycloid
+                          .unwrap $ open-field dict :slider
+                          .unwrap $ open-field dict :drag-demo
+                          .unwrap $ open-field dict :keydown
+                          .unwrap $ open-field dict :image
                 :actions $ {}
           :examples $ []
           :schema $ quote $ Fn (Map Tag T)
@@ -579,19 +590,20 @@
                 :render $ fn (dict)
                   g
                     {} $ :position $ [] 0 (* x 30)
-                    touch-area :dec cursor $ Some $ {} (:radius 10)
-                      :fill-color $ [] 200 80 90
-                    touch-area :inc cursor $ Some $ {} (:radius 10)
-                      :position $ [] 80 0
-                      :fill-color $ [] 200 80 90
-                    text |- $ Some $ {} (:align :center)
-                      :position $ [] 0 0
-                    text
-                      str x |: $ .unwrap-or (open-field state :count) |nil
-                      Some $ {} (:align :center)
-                        :position $ [] 40 0
-                    text |+ $ Some $ {} (:align :center)
-                      :position $ [] 80 0
+                    []
+                      touch-area :dec cursor $ Some $ {} (:radius 10)
+                        :fill-color $ [] 200 80 90
+                      touch-area :inc cursor $ Some $ {} (:radius 10)
+                        :position $ [] 80 0
+                        :fill-color $ [] 200 80 90
+                      text |- $ Some $ {} (:align :center)
+                        :position $ [] 0 0
+                      text
+                        str x |: $ .unwrap-or (open-field state :count) |nil
+                        Some $ {} (:align :center)
+                          :position $ [] 40 0
+                      text |+ $ Some $ {} (:align :center)
+                        :position $ [] 80 0
                 :actions $ {}
                   :inc $ fn (e d!)
                     when
@@ -631,31 +643,34 @@
                       assoc acc k $ comp-counter (>> states k) x
                 :render $ fn (dict)
                   g ({})
-                    text
-                      str "|Size: " $ .unwrap-or (open-field state :size) |nil
-                      Some $ {} (:align :center)
-                        :position $ [] 20 20
-                    g ([] 40 60) & $ -> (range 3)
-                      .map $ fn (x)
-                        .unwrap $ open-field dict $ to-tag (str |task- x)
-                    g ({})
-                      circle 20 $ Some $ {}
-                        :fill-color $ [] 0 0 100 0.4
-                        :line-color $ [] 200 80 90
-                        :position $ [] 100 200
-                      rect ([] 40 40)
-                        Some $ {}
-                          :position $ [] 100 150
-                          :fill-color $ [] 0 0 100 0.4
-                          :line-color $ [] 200 80 90
-                    ops $ {}
-                      :path $ []
-                        [] :bezier3-to ([] 30 40) ([] 130 40) ([] 30 240)
-                        [] :bezier3-to ([] 70 40) ([] 130 80) ([] 20 40)
-                      :position $ [] 100 0
-                      :line-width 1
-                      :line-color $ [] 300 80 80
-                      :fill-color $ [] 0 0 100 0.2
+                    []
+                      text
+                        str "|Size: " $ .unwrap-or (open-field state :size) |nil
+                        Some $ {} (:align :center)
+                          :position $ [] 20 20
+                      g ([] 40 60)
+                        -> (range 3)
+                          .map $ fn (x)
+                            .unwrap $ open-field dict $ to-tag (str |task- x)
+                      g ({})
+                        []
+                          circle 20 $ Some $ {}
+                            :fill-color $ [] 0 0 100 0.4
+                            :line-color $ [] 200 80 90
+                            :position $ [] 100 200
+                          rect ([] 40 40)
+                            Some $ {}
+                              :position $ [] 100 150
+                              :fill-color $ [] 0 0 100 0.4
+                              :line-color $ [] 200 80 90
+                      ops $ {}
+                        :path $ []
+                          [] :bezier3-to ([] 30 40) ([] 130 40) ([] 30 240)
+                          [] :bezier3-to ([] 70 40) ([] 130 80) ([] 20 40)
+                        :position $ [] 100 0
+                        :line-width 1
+                        :line-color $ [] 300 80 80
+                        :fill-color $ [] 0 0 100 0.2
                 :actions $ {}
           :examples $ []
           :schema $ quote $ Fn (Map Tag T)
@@ -677,7 +692,7 @@
                     v2 $ * v t2
                   g
                     {} $ :pure-shape? true
-                    polyline
+                    [] $ polyline
                       -> (range n)
                         .map $ fn (x)
                           c+
@@ -707,7 +722,7 @@
                     r1 $ / 1.48 3
                   g
                     {} $ :pure-shape? true
-                    polyline
+                    [] $ polyline
                       -> (range 200)
                         .map $ fn (x)
                           c*
@@ -732,11 +747,13 @@
                 cursor $ decode-map-as
                   .unwrap $ open-field states :cursor
                   List Tag
-                state $ .unwrap-or (open-field states :data)
-                  {}
-                    :p $ [] 20 20
-                    :from $ [] 10 10
-                    :to $ [] 40 40
+                state $ decode-map-as
+                  .unwrap-or (open-field states :data)
+                    {}
+                      :p $ [] 20 20
+                      :from $ [] 10 10
+                      :to $ [] 40 40
+                  Map Tag Dynamic
               {}
                 :children $ {}
                   :p $ comp-drag-point (>> states :p)
@@ -761,10 +778,11 @@
                 :actions $ {}
                 :render $ fn (dict)
                   g ({})
-                    .unwrap $ open-field dict :p
-                    g
-                      {} $ :position $ [] 0 100
-                      .unwrap $ open-field dict :arrow
+                    []
+                      .unwrap $ open-field dict :p
+                      g
+                        {} $ :position $ [] 0 100
+                        [] $ .unwrap $ open-field dict :arrow
           :examples $ []
           :schema $ quote $ Fn (Map Tag T)
             -> $ Map Tag Dynamic
@@ -782,11 +800,12 @@
                 :children $ {}
                 :render $ fn (dict)
                   g ({})
-                    text
-                      str "|press up times..: " $ .unwrap-or (open-field state :times) |nil
-                      Some $ {} $ :position ([] 100 100)
-                    key-listener |Up :inc cursor
-                    key-listener |Down :dec cursor
+                    []
+                      text
+                        str "|press up times..: " $ .unwrap-or (open-field state :times) |nil
+                        Some $ {} $ :position ([] 100 100)
+                      key-listener |Up :inc cursor
+                      key-listener |Down :dec cursor
                 :actions $ {}
                   :inc $ fn (e d!)
                     if
@@ -1073,16 +1092,16 @@
           :schema $ quote $ Macro SyntaxSymbol SyntaxList (& Syntax)
             -> $ Definition Dynamic
         'g $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defn g (props & xs)
+          :code $ quote $ defn g (props xs)
             if (list? props)
               {} (:type :group) (:position props) (:children xs)
               .merge
                 decode-map-as props $ Map Tag Dynamic
                 {} (:type :group) (:children xs)
           :examples $ []
-          :schema $ quote $ Fn Props (& Dynamic)
+          :schema $ quote $ Fn Props (List Child)
             -> $ Map Tag Dynamic
-            :generics Props
+            :generics Props Child
             :open :decode
         'get-in-dynamic $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn get-in-dynamic (data path)
@@ -1208,7 +1227,9 @@
                           {} $ :target $ {}
                             :actions $ {} $ :click
                               fn (e d!)
-                                reset! *tree-state $ assoc @*tree-state :test-dispatched e
+                                reset! *tree-state $ assoc
+                                  decode-map-as @*tree-state $ Map Tag Dynamic
+                                  , :test-dispatched e
                                 , &unit
                         handle-tree-event
                           {}
@@ -1228,7 +1249,10 @@
           :examples $ []
           :schema $ quote $ Fn (-> Dynamic) (:open :host)
         'image $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defn image (options) (assoc options :type :image)
+          :code $ quote $ defn image (options)
+            .merge
+              decode-map-as options $ Map Tag Dynamic
+              {} $ :type :image
           :examples $ []
           :schema $ quote $ Fn (Map Tag P)
             -> $ Map Tag Dynamic
@@ -1245,7 +1269,10 @@
         'open-field $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn open-field (data field)
             if (map? data)
-              .and-then (&map:get data field) nil->option
+              .and-then (&map:get data field)
+                fn (v)
+                  hint-fn $ Fn Dynamic $ -> (Option Dynamic)
+                  if (nil? v) None $ Some v
               , None
           :examples $ []
           :schema $ quote $ Fn Input Tag
@@ -1264,19 +1291,19 @@
                   {} $ :x 1
                   , :missing
         'ops $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defn ops (& xs)
-            let
-                options $ .unwrap-or (first xs) false
-              if (map? options)
-                .merge
-                  decode-map-as options $ Map Tag Dynamic
-                  {} (:type :ops)
-                    :path $ .unwrap-or (open-field options :path) (rest xs)
-                {} (:type :ops) (:path xs) (:line-width 1)
-                  :line-color $ [] 0 80 80
+          :code $ quote $ defn ops (options path)
+            .merge
+              decode-map-as options $ Map Tag Dynamic
+              {} (:type :ops)
+                :path $ match path
+                  (:some xs) xs
+                  (:none)
+                    .unwrap-or (open-field options :path) ([])
           :examples $ []
-          :schema $ quote $ Fn (& Dynamic)
+          :schema $ quote $ Fn (Map Tag P)
+            Option $ List Item
             -> $ Map Tag Dynamic
+            :generics P Item
             :open :decode
         'polyline $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn polyline (stops arg)
@@ -1313,9 +1340,7 @@
             &map:fold-kv fields (&map:empty fields)
               fn (acc key value)
                 hint-fn $ Fn (Map K V) K V $ -> (Map K V)
-                match (nil->option value)
-                  (:none) acc
-                  (:some x) (assoc acc key x)
+                if (nil? value) acc $ assoc acc key value
           :examples $ []
           :schema $ quote $ Fn (Map K V)
             -> $ Map K V
