@@ -140,7 +140,7 @@
                             raise "|expects drag label renderer to return String or nil"
                 :actions $ {} $ :drag
                   fn (e d!)
-                    hint-fn $ Fn Dynamic
+                    fn-type $ Fn Dynamic
                       Fn corokia.main/DispatchOp Dynamic $ -> Unit
                       -> Unit
                     &let
@@ -292,7 +292,7 @@
                         :position $ [] 12 0
                 :actions $ {} $ :slide
                   fn (e d!)
-                    hint-fn $ Fn Dynamic
+                    fn-type $ Fn Dynamic
                       Fn corokia.main/DispatchOp Dynamic $ -> Unit
                       -> Unit
                     match
@@ -406,7 +406,7 @@
                               select-keys options $ [] :font-face
                 :actions $ {} $ :select
                   fn (e d!)
-                    hint-fn $ Fn Dynamic
+                    fn-type $ Fn Dynamic
                       Fn corokia.main/DispatchOp Dynamic $ -> Unit
                       -> Unit
                     when
@@ -1271,7 +1271,7 @@
             if (map? data)
               .and-then (&map:get data field)
                 fn (v)
-                  hint-fn $ Fn Dynamic $ -> (Option Dynamic)
+                  fn-type $ Fn Dynamic $ -> (Option Dynamic)
                   if (nil? v) None $ Some v
               , None
           :examples $ []
@@ -1339,7 +1339,7 @@
           :code $ quote $ defn present-fields (fields)
             &map:fold-kv fields (&map:empty fields)
               fn (acc key value)
-                hint-fn $ Fn (Map K V) K V $ -> (Map K V)
+                fn-type $ Fn (Map K V) K V $ -> (Map K V)
                 if (nil? value) acc $ assoc acc key value
           :examples $ []
           :schema $ quote $ Fn (Map K V)
@@ -1488,9 +1488,9 @@
         'main! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn main! () (render-page) (echo "|app started.")
             launch-canvas! $ fn (event)
-              hint-fn $ Fn Dynamic (-> Unit) (:features :io :state) (:open :host)
+              fn-type $ Fn Dynamic (-> Unit) (:features :io :state) (:open :host)
               handle-tree-event event $ fn (op data)
-                hint-fn $ Fn DispatchOp Dynamic (-> Unit) (:features :io :state)
+                fn-type $ Fn DispatchOp Dynamic (-> Unit) (:features :io :state)
                 dispatch! op data
                 render-page
           :examples $ []
