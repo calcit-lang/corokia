@@ -243,13 +243,25 @@
                       {} (:type :mouse-move) (:dx 0) (:dy 3)
                       , dispatch!
                     assert= ([] 1 5) @changes
-                    assert= "|expects numeric drag position" $ try
-                      do
-                        action
-                          {} (:type :mouse-move) (:dx false) (:dy 3)
-                          , dispatch!
-                        , |unexpected
-                      fn (message) message
+                  raise "|missing drag action"
+              :tags $ #{} :unit
+            %{} 'TestEntry (:expect-trap "|expects numeric drag position") (:name |drag-action-rejects-non-numeric-position)
+              :code $ quote $ let
+                  changes $ ref $ [] 0 0
+                  component $ comp-drag-point
+                    {} $ :data $ {}
+                      :initial-position $ [] 1 2
+                    [] 1 2
+                    fn (position d!) (reset! changes position) &unit
+                    , None
+                  action $ .unwrap $ open-field
+                    .unwrap $ open-field component :actions
+                    , :drag
+                  dispatch! $ fn (cursor data) &unit
+                if (fn? action)
+                  action
+                    {} (:type :mouse-move) (:dx false) (:dy 3)
+                    , dispatch!
                   raise "|missing drag action"
               :tags $ #{} :unit
         'comp-slider $ %{} 'CodeEntry (:doc |)
@@ -338,35 +350,49 @@
             -> $ Map Tag Dynamic
             :generics S R
             :open :decode
-          :tests $ [] $ %{} 'TestEntry (:name |slider-action-numeric-values)
-            :code $ quote $ let
-                changes $ ref 0
-                component $ comp-slider
-                  {}
-                    :cursor $ []
-                    :data $ {} (:v0 0) (:x0 10)
-                  , 0
-                    fn (value d!) (reset! changes value) &unit
-                    Some $ {} $ :unit 2
-                action $ .unwrap $ open-field
-                  .unwrap $ open-field component :actions
-                  , :slide
-                dispatch! $ fn (cursor data) &unit
-              if (fn? action)
-                do
+          :tests $ []
+            %{} 'TestEntry (:name |slider-action-numeric-values)
+              :code $ quote $ let
+                  changes $ ref 0
+                  component $ comp-slider
+                    {}
+                      :cursor $ []
+                      :data $ {} (:v0 0) (:x0 10)
+                    , 0
+                      fn (value d!) (reset! changes value) &unit
+                      Some $ {} $ :unit 2
+                  action $ .unwrap $ open-field
+                    .unwrap $ open-field component :actions
+                    , :slide
+                  dispatch! $ fn (cursor data) &unit
+                if (fn? action)
+                  do
+                    action
+                      {} (:type :mouse-move) (:x 13)
+                      , dispatch!
+                    assert= 6 @changes
+                  raise "|missing slider action"
+              :tags $ #{} :unit
+            %{} 'TestEntry (:expect-trap "|expects numeric slider field") (:name |slider-action-rejects-non-numeric-field)
+              :code $ quote $ let
+                  changes $ ref 0
+                  component $ comp-slider
+                    {}
+                      :cursor $ []
+                      :data $ {} (:v0 0) (:x0 10)
+                    , 0
+                      fn (value d!) (reset! changes value) &unit
+                      Some $ {} $ :unit 2
+                  action $ .unwrap $ open-field
+                    .unwrap $ open-field component :actions
+                    , :slide
+                  dispatch! $ fn (cursor data) &unit
+                if (fn? action)
                   action
-                    {} (:type :mouse-move) (:x 13)
+                    {} (:type :mouse-move) (:x false)
                     , dispatch!
-                  assert= 6 @changes
-                  assert= "|expects numeric slider field" $ try
-                    do
-                      action
-                        {} (:type :mouse-move) (:x false)
-                        , dispatch!
-                      , |unexpected
-                    fn (message) message
-                raise "|missing slider action"
-            :tags $ #{} :unit
+                  raise "|missing slider action"
+              :tags $ #{} :unit
         'comp-tabs $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defcomp comp-tabs (states tab tabs on-change arg)
             let
@@ -1200,29 +1226,25 @@
             :generics EventInput
             :features :io :state
             :open :decode
-          :tests $ [] $ %{} 'TestEntry (:name |ready-and-malformed-host-events)
-            :code $ quote $ let
-                dispatch! $ fn (cursor data) (raise |unexpected-dispatch)
-              assert= &unit $ handle-tree-event (host-nil) dispatch!
-              assert= &unit $ handle-tree-event ({}) dispatch!
-              assert= "|Expected Paint event Map or ready nil" $ try (handle-tree-event |wrong dispatch!)
-                fn (message) message
-              let
-                  tree @*tree-state
-                reset! *tree-state $ {} $ :children ({})
+          :tests $ []
+            %{} 'TestEntry (:name |ready-and-malformed-host-events)
+              :code $ quote $ let
+                  dispatch! $ fn (cursor data) (raise |unexpected-dispatch)
+                assert= &unit $ handle-tree-event (host-nil) dispatch!
+                assert= &unit $ handle-tree-event ({}) dispatch!
                 let
-                    result $ try
-                      handle-tree-event
+                    tree @*tree-state
+                  reset! *tree-state $ {} $ :children ({})
+                  let
+                      result $ handle-tree-event
                         {}
                           :path $ [] :missing
                           :action :click
                         , dispatch!
-                      fn (message) (reset! *tree-state tree) (raise message)
-                  reset! *tree-state tree
-                  assert= &unit result
-                let
-                    result $ try
-                      do
+                    reset! *tree-state tree
+                    assert= &unit result
+                  let
+                      result $ do
                         reset! *tree-state $ {} $ :children
                           {} $ :target $ {}
                             :actions $ {} $ :click
@@ -1237,13 +1259,16 @@
                             :action :click
                           , dispatch!
                         .unwrap $ open-field @*tree-state :test-dispatched
-                      fn (message) (reset! *tree-state tree) (raise message)
-                  reset! *tree-state tree
-                  assert=
-                    {}
-                      :path $ [] :target
-                      :action :click
-                    , result
+                    reset! *tree-state tree
+                    assert=
+                      {}
+                        :path $ [] :target
+                        :action :click
+                      , result
+            %{} 'TestEntry (:expect-trap "|Expected Paint event Map or ready nil") (:name |rejects-malformed-host-event)
+              :code $ quote $ let
+                  dispatch! $ fn (cursor data) (raise |unexpected-dispatch)
+                handle-tree-event |wrong dispatch!
         'host-nil $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn host-nil () nil
           :examples $ []
@@ -1489,10 +1514,7 @@
           :code $ quote $ defn main! () (render-page) (echo "|app started.")
             launch-canvas! $ fn (event)
               fn-type $ Fn Dynamic (-> Unit) (:features :io :state) (:open :host)
-              handle-tree-event event $ fn (op data)
-                fn-type $ Fn DispatchOp Dynamic (-> Unit) (:features :io :state)
-                dispatch! op data
-                render-page
+              handle-tree-event event $ fn (op data) (dispatch! op data) (render-page)
           :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :state)
         'on-error $ %{} 'CodeEntry (:doc |)
