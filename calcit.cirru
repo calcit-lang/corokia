@@ -3,8 +3,8 @@
   :about "|Machine-generated snapshot. Do not edit directly — changes will be overwritten. Use `calcit query` to inspect and `calcit edit`/`calcit tree` to modify. Run `calcit docs agents --contract` before mutations; use `--full` for first orientation or changed contract digest. Manual edits must follow format and schema conventions, then run `calcit edit format`."
   :package |corokia
   :entries $ {} $ :default
-    {} (:init-fn 'corokia.main/main!) (:mode :native) (:reload-fn 'corokia.main/reload!) (:target :native)
-      :modules $ [] |calcit-paint/
+    {} (:init-fn 'corokia.main/main!) (:reload-fn 'corokia.main/reload!) (:target :native)
+      :modules $ []
   :files $ {}
     'corokia.comp $ %{} 'FileEntry
       :defs $ {}
