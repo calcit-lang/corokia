@@ -1,6 +1,6 @@
 # Corokia in Calcit
 
-[在 Calcit Viewer 中浏览源码](https://repo.calcit-lang.org/calcit-viewer/?repo=calcit-lang/corokia)
+<a href="https://repo.calcit-lang.org/calcit-viewer/?repo=calcit-lang/corokia" target="_blank" rel="noopener noreferrer">在 Calcit Viewer 中浏览源码</a>
 
 原生桌面画布实验，版本 **0.2.25** 配对 Calcit **0.78.0** 与 Paint **0.2.28**；0.2.24 配对 Calcit 0.76.0 与 Paint 0.2.28；0.2.23 配对 Calcit 0.66.0-rc.1 与 Paint 0.2.24，0.2.22 配对 Calcit 0.65.0-rc.1 与 Paint 0.2.24，0.2.21 配对 Calcit 0.64.0 与 Paint 0.2.24，0.2.20 配对 Calcit 0.62.0-alpha.5 与 Paint 0.2.24，0.2.19 和 0.2.18 配对 Calcit 0.61.0 与 Paint 0.2.22，0.2.17 配对 Calcit 0.60.1，0.2.16 配对 Calcit 0.58.2，0.2.15 配对 Calcit 0.58.1，0.2.14 配对 Calcit 0.58.0，0.2.13 配对 Calcit 0.57.0，0.2.12 配对 Calcit 0.53.0，0.2.10 使用 Calcit 0.51.0。升级时需重新安装依赖并构建对应平台原生库。组件缓存由本仓库维护，不依赖 Memof。
 
