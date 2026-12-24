@@ -1,6 +1,8 @@
 # Corokia in Calcit
 
-原生桌面画布实验，版本 **0.2.24** 配对 Calcit **0.66.0** 与 Paint **0.2.28**；0.2.23 配对 Calcit 0.66.0-rc.1 与 Paint 0.2.24，0.2.22 配对 Calcit 0.65.0-rc.1 与 Paint 0.2.24，0.2.21 配对 Calcit 0.64.0 与 Paint 0.2.24，0.2.20 配对 Calcit 0.62.0-alpha.5 与 Paint 0.2.24，0.2.19 和 0.2.18 配对 Calcit 0.61.0 与 Paint 0.2.22，0.2.17 配对 Calcit 0.60.1，0.2.16 配对 Calcit 0.58.2，0.2.15 配对 Calcit 0.58.1，0.2.14 配对 Calcit 0.58.0，0.2.13 配对 Calcit 0.57.0，0.2.12 配对 Calcit 0.53.0，0.2.10 使用 Calcit 0.51.0。升级时需重新安装依赖并构建对应平台原生库。组件缓存由本仓库维护，不依赖 Memof。
+[在 Calcit Viewer 中浏览源码](https://repo.calcit-lang.org/calcit-viewer/?repo=calcit-lang/corokia)
+
+原生桌面画布实验，版本 **0.2.25** 配对 Calcit **0.78.0** 与 Paint **0.2.28**；0.2.24 配对 Calcit 0.76.0 与 Paint 0.2.28；0.2.23 配对 Calcit 0.66.0-rc.1 与 Paint 0.2.24，0.2.22 配对 Calcit 0.65.0-rc.1 与 Paint 0.2.24，0.2.21 配对 Calcit 0.64.0 与 Paint 0.2.24，0.2.20 配对 Calcit 0.62.0-alpha.5 与 Paint 0.2.24，0.2.19 和 0.2.18 配对 Calcit 0.61.0 与 Paint 0.2.22，0.2.17 配对 Calcit 0.60.1，0.2.16 配对 Calcit 0.58.2，0.2.15 配对 Calcit 0.58.1，0.2.14 配对 Calcit 0.58.0，0.2.13 配对 Calcit 0.57.0，0.2.12 配对 Calcit 0.53.0，0.2.10 使用 Calcit 0.51.0。升级时需重新安装依赖并构建对应平台原生库。组件缓存由本仓库维护，不依赖 Memof。
 
 旧组件 Map、事件输入和 nil 默认值通过明确的受检边界与 `(:open :decode)` / `(:open :reflect)` / `(:open :cache)` / `(:open :host)` 边界隔离兼容；字段合并跳过 nil 并保留 false、0 和覆盖顺序，已将废弃的 `turn-tag` 替换为 `to-tag` 并将 `handle-tree-event` 路径展开改用 `.flat-map`。开放组件/图形 Map、状态存储与宿主事件边界暂保留显式 `(:open ...)` 声明，未声称将组件树与状态收口为闭合名义类型。
 
